@@ -1,0 +1,22 @@
+[package]
+name = "openide-selfmod"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+openide-core = { path = "../openide-core" }
+openide-agent = { path = "../openide-agent" }
+
+tokio = { version = "1.35", features = ["full"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+anyhow = "1.0"
+tracing = "0.1"
+regex = "1.10"
+syn = { version = "2.0", features = ["full", "parsing", "printing"] }
+quote = "1.0"
+proc-macro2 = "1.0"
+diffy = "0.3"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1.6", features = ["v4", "serde"] }
+parking_lot = "0.12"

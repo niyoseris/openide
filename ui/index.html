@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenIDE Agent</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <h1>OpenIDE</h1>
+                <span class="version">Agent v0.2.0</span>
+            </div>
+            <div class="header-actions">
+                <button id="newProjectBtn" class="btn-icon" title="New Project">+</button>
+                <button id="toggleBottomPanelBtn" class="btn-icon" title="Toggle Console/Terminal">&#9638;</button>
+                <button id="settingsBtn" class="btn-icon" title="Settings">&#9881;</button>
+                <button id="themeBtn" class="btn-icon" title="Toggle Theme">&#127769;</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-container">
+            <!-- Left Panel: Agent Steps -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-resize-handle" id="sidebarResizeHandle"></div>
+                <div class="phase-tracker">
+                    <h3>Agent Pipeline</h3>
+                    <div class="phase-list">
+                        <div class="phase-item active" data-phase="setup">
+                            <span class="phase-icon">1</span>
+                            <span class="phase-label">Setup</span>
+                        </div>
+                        <div class="phase-item" data-phase="describe">
+                            <span class="phase-icon">2</span>
+                            <span class="phase-label">Describe</span>
+                        </div>
+                        <div class="phase-item" data-phase="qa">
+                            <span class="phase-icon">3</span>
+                            <span class="phase-label">Q&amp;A</span>
+                        </div>
+                        <div class="phase-item" data-phase="plan">
+                            <span class="phase-icon">4</span>
+                            <span class="phase-label">Plan</span>
+                        </div>
+                        <div class="phase-item" data-phase="build">
+                            <span class="phase-icon">5</span>
+                            <span class="phase-label">Build</span>
+                        </div>
+                        <div class="phase-item" data-phase="run">
+                            <span class="phase-icon">6</span>
+                            <span class="phase-label">Run</span>
+                        </div>
+                        <div class="phase-item" data-phase="edit" style="display:none;">
+                            <span class="phase-icon">&#9998;</span>
+                            <span class="phase-label">Edit</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- File Tree (shown during build) -->
+                <div id="fileTreePanel" class="file-tree-panel" style="display:none;">
+                    <h3>Project Files</h3>
+                    <div id="fileTree" class="file-tree"></div>
+                </div>
+
+                <!-- Plan Steps (shown during build) -->
+                <div id="planPanel" class="plan-panel" style="display:none;">
+                    <h3>Build Plan</h3>
+                    <div id="planSteps" class="plan-steps"></div>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="content">
+                <!-- Phase: Setup (Model Config) -->
+                <div id="setupPhase" class="phase-view active">
+                    <div class="setup-container">
+                        <div class="setup-hero">
+                            <h2>Welcome to OpenIDE Agent</h2>
+                            <p>Configure your AI model to get started. I'll help you build your project from scratch.</p>
+                        </div>
+                        <div class="setup-form">
+                            <div class="form-group">
+                                <label>Provider</label>
+                                <select id="setupProvider">
+                                    <option value="custom">Custom Endpoint</option>
+                                    <option value="ollama-local">Ollama (Local)</option>
+                                    <option value="together">Together AI</option>
+                                    <option value="openrouter">OpenRouter</option>
+                                    <option value="groq">Groq</option>
+                                    <option value="fireworks">Fireworks AI</option>
+                                    <option value="deepinfra">DeepInfra</option>
+                                    <option value="openai">OpenAI</option>
+                                    <option value="anthropic">Anthropic</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>API URL</label>
+                                <div class="api-url-group">
+                                    <input type="url" id="setupApiUrl" placeholder="https://your-api-endpoint.com">
+                                    <button id="testApiBtn" class="btn-secondary" title="Test connection">Test</button>
+                                </div>
+                                <span id="apiTestResult" class="api-test-result"></span>
+                            </div>
+                            <div class="form-group">
+                                <label>API Key</label>
+                                <input type="password" id="setupApiKey" placeholder="Enter your API key">
+                            </div>
+                            <div class="form-group">
+                                <label>Model</label>
+                                <div class="model-input-group">
+                                    <select id="setupModelPreset">
+                                        <option value="">Custom...</option>
+                                        <optgroup label="Ollama">
+                                            <option value="llama3.2">Llama 3.2</option>
+                                            <option value="llama3.1">Llama 3.1</option>
+                                            <option value="codellama">Code Llama</option>
+                                            <option value="mistral">Mistral</option>
+                                            <option value="mixtral">Mixtral</option>
+                                            <option value="qwen2.5">Qwen 2.5</option>
+                                            <option value="deepseek-coder">DeepSeek Coder</option>
+                                            <option value="phi3">Phi-3</option>
+                                        </optgroup>
+                                        <optgroup label="Together AI">
+                                            <option value="meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo">Llama 3.1 70B</option>
+                                            <option value="meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo">Llama 3.1 8B</option>
+                                            <option value="Qwen/Qwen2.5-Coder-32B-Instruct">Qwen 2.5 Coder 32B</option>
+                                            <option value="deepseek-ai/DeepSeek-V3">DeepSeek V3</option>
+                                            <option value="codellama/CodeLlama-34b-Instruct-hf">CodeLlama 34B</option>
+                                        </optgroup>
+                                        <optgroup label="Groq">
+                                            <option value="llama-3.3-70b-versatile">Llama 3.3 70B</option>
+                                            <option value="llama-3.1-8b-instant">Llama 3.1 8B</option>
+                                            <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
+                                            <option value="deepseek-r1-distill-llama-70b">DeepSeek R1 70B</option>
+                                        </optgroup>
+                                        <optgroup label="OpenRouter">
+                                            <option value="meta-llama/llama-3.1-70b-instruct">Llama 3.1 70B</option>
+                                            <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+                                            <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
+                                            <option value="deepseek/deepseek-chat">DeepSeek Chat</option>
+                                        </optgroup>
+                                        <optgroup label="OpenAI">
+                                            <option value="gpt-4o">GPT-4o</option>
+                                            <option value="gpt-4o-mini">GPT-4o Mini</option>
+                                        </optgroup>
+                                    </select>
+                                    <input type="text" id="setupModel" placeholder="e.g. llama3.2:latest">
+                                </div>
+                            </div>
+                            <button id="setupNextBtn" class="btn-primary btn-large">Connect &amp; Continue</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase: Describe Project -->
+                <div id="describePhase" class="phase-view">
+                    <div class="setup-container">
+                        <div class="setup-hero">
+                            <h2>Describe Your Project</h2>
+                            <p>Tell me what you want to build. Be as detailed as possible.</p>
+                        </div>
+                        <div class="setup-form">
+                            <div class="form-group">
+                                <label>Project Name</label>
+                                <input type="text" id="projectName" placeholder="my-awesome-app">
+                            </div>
+                            <div class="form-group">
+                                <label>Project Location</label>
+                                <div class="path-input-group">
+                                    <input type="text" id="projectPath" placeholder="/path/to/project">
+                                    <button id="browsePath" class="btn-secondary">Browse</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>What do you want to build?</label>
+                                <textarea id="projectDescription" placeholder="Describe your project in detail. For example: A REST API with Express.js that manages a todo list with user authentication, SQLite database, and JWT tokens..." rows="6"></textarea>
+                            </div>
+                            <div class="describe-actions">
+                                <button id="describeNextBtn" class="btn-primary btn-large">New Project - Start Q&amp;A</button>
+                                <button id="openExistingBtn" class="btn-secondary btn-large">Open Existing Project</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase: Q&A Chat -->
+                <div id="qaPhase" class="phase-view">
+                    <div class="chat-container">
+                        <div class="chat-header">
+                            <h2>Agent Q&amp;A</h2>
+                            <p>The agent will ask you questions to understand your project better.</p>
+                            <button id="qaFinishBtn" class="btn-secondary">Done, Build It!</button>
+                        </div>
+                        <div class="chat-messages" id="qaMessages"></div>
+                        <div class="chat-input-container">
+                            <textarea id="qaInput" placeholder="Answer the agent's questions..." rows="1"></textarea>
+                            <button id="qaSendBtn" class="btn-primary">Send</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase: Plan Review -->
+                <div id="planPhase" class="phase-view">
+                    <div class="plan-container">
+                        <div class="plan-header">
+                            <h2>Build Plan</h2>
+                            <p>Review the plan. You can approve or ask for changes.</p>
+                        </div>
+                        <div id="planReview" class="plan-review"></div>
+                        <div class="plan-actions">
+                            <button id="planApproveBtn" class="btn-primary btn-large">Approve &amp; Build</button>
+                            <button id="planReviseBtn" class="btn-secondary">Request Changes</button>
+                        </div>
+                        <div id="planRevisionArea" class="plan-revision" style="display:none;">
+                            <textarea id="planRevisionInput" placeholder="What changes do you want?" rows="3"></textarea>
+                            <button id="planRevisionSendBtn" class="btn-primary">Send Revision</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase: Build -->
+                <div id="buildPhase" class="phase-view">
+                    <div class="build-container">
+                        <div class="build-header">
+                            <h2>Building Your Project</h2>
+                            <div class="build-progress">
+                                <div class="progress-bar">
+                                    <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                                </div>
+                                <span id="progressText">0%</span>
+                            </div>
+                        </div>
+                        <div class="build-log" id="buildLog">
+                            <div class="log-entry system">Waiting to start...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase: Run -->
+                <div id="runPhase" class="phase-view">
+                    <div class="run-container">
+                        <div class="run-header">
+                            <h2>Project Ready!</h2>
+                            <div class="run-actions">
+                                <button id="runProjectBtn" class="btn-primary btn-large">Run Project</button>
+                                <button id="openFolderBtn" class="btn-secondary">Open Folder</button>
+                                <button id="newProjectStartBtn" class="btn-secondary">New Project</button>
+                            </div>
+                        </div>
+                        <div class="terminal-output" id="terminalOutput">
+                            <div class="terminal-line">Project created successfully. Click "Run Project" to start.</div>
+                        </div>
+                        <div class="error-fix-bar" id="errorFixBar" style="display:none;">
+                            <span class="error-fix-label">Error detected!</span>
+                            <button id="autoFixBtn" class="btn-primary">Auto-Fix with Agent</button>
+                            <span id="fixStatus" class="fix-status"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase: Edit Existing Project -->
+                <div id="editPhase" class="phase-view">
+                    <div class="edit-container">
+                        <div class="edit-main">
+                            <div class="edit-chat">
+                                <div class="chat-header">
+                                    <h2>Edit Project</h2>
+                                    <p id="editProjectInfo">Project loaded</p>
+                                    <div class="edit-header-actions">
+                                        <button id="editRunBtn" class="btn-secondary">Run</button>
+                                        <button id="editNewBtn" class="btn-secondary">New Project</button>
+                                    </div>
+                                </div>
+                                <div class="chat-messages" id="editMessages"></div>
+                                <div class="chat-input-container">
+                                    <textarea id="editInput" placeholder="Describe what you want to change, fix, or debug..." rows="2"></textarea>
+                                    <button id="editSendBtn" class="btn-primary">Send</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="edit-terminal" id="editTerminalPanel" style="display:none;">
+                            <div class="edit-terminal-header">
+                                <h3>Terminal</h3>
+                                <button id="editTerminalCloseBtn" class="btn-icon" title="Close">&#10005;</button>
+                            </div>
+                            <div class="terminal-output" id="editTerminalOutput"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Overlay -->
+                <div id="settingsPhase" class="phase-view">
+                    <div class="settings-container">
+                        <div class="settings-section">
+                            <h3>Ollama Cloud Configuration</h3>
+                            <div class="setting-item">
+                                <label>API URL</label>
+                                <input type="url" id="settingsApiUrl" placeholder="https://api.ollama.cloud">
+                            </div>
+                            <div class="setting-item">
+                                <label>API Key</label>
+                                <input type="password" id="settingsApiKey" placeholder="Enter your API key">
+                            </div>
+                            <div class="setting-item">
+                                <label>Model</label>
+                                <input type="text" id="settingsModel" placeholder="llama3.2">
+                            </div>
+                        </div>
+                        <div class="settings-section">
+                            <h3>Appearance</h3>
+                            <div class="setting-item">
+                                <label>Theme</label>
+                                <select id="settingsTheme">
+                                    <option value="dark">Dark</option>
+                                    <option value="light">Light</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="settings-actions">
+                            <button id="saveSettingsBtn" class="btn-primary">Save Settings</button>
+                            <button id="backFromSettings" class="btn-secondary">Back</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Bottom Panel: Console + Terminal -->
+        <div id="bottomPanel" class="bottom-panel" style="display:none;">
+            <div class="bottom-panel-resize-handle" id="bottomPanelResizeHandle"></div>
+            <div class="bottom-panel-header">
+                <div class="bottom-panel-tabs">
+                    <button class="bp-tab active" data-tab="console">Console</button>
+                    <button class="bp-tab" data-tab="terminal">Terminal</button>
+                </div>
+                <div class="bottom-panel-actions">
+                    <button id="clearBottomPanel" class="btn-icon btn-small" title="Clear">&#8709;</button>
+                    <button id="closeBottomPanel" class="btn-icon btn-small" title="Close">&#10005;</button>
+                </div>
+            </div>
+            <div class="bottom-panel-body">
+                <div id="consoleTab" class="bp-content active">
+                    <div id="consoleOutput" class="console-output"></div>
+                </div>
+                <div id="terminalTab" class="bp-content">
+                    <div id="terminalInteractiveOutput" class="console-output"></div>
+                    <div class="terminal-input-bar">
+                        <span class="terminal-prompt">$</span>
+                        <input type="text" id="terminalCmdInput" placeholder="Type a command..." autocomplete="off">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- File Editor Modal -->
+        <div id="fileEditorModal" class="file-editor-modal" style="display:none;">
+            <div class="file-editor-container">
+                <div class="file-editor-header">
+                    <span id="fileEditorPath" class="file-editor-path">file.txt</span>
+                    <div class="file-editor-actions">
+                        <button id="fileEditorSaveBtn" class="btn-primary btn-small">Save</button>
+                        <button id="fileEditorCloseBtn" class="btn-secondary btn-small">Close</button>
+                    </div>
+                </div>
+                <textarea id="fileEditorContent" class="file-editor-textarea" spellcheck="false"></textarea>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <footer class="status-bar">
+            <span id="statusText">Ready</span>
+            <span id="modelInfo">Model: not configured</span>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

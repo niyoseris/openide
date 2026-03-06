@@ -1,0 +1,32 @@
+{
+  "productName": "OpenIDE",
+  "version": "0.1.0",
+  "identifier": "com.openide.app",
+  "build": {
+    "beforeBuildCommand": "cargo build",
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "OpenIDE",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 600,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    },
+    "withGlobalTauri": true
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": []
+  }
+}

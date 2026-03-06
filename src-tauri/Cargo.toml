@@ -1,0 +1,29 @@
+[package]
+name = "openide-gui"
+version = "0.1.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.0", features = ["devtools"] }
+tauri-plugin-shell = "2.0"
+tauri-plugin-dialog = "2.0"
+reqwest = { version = "0.12", features = ["json", "stream"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.35", features = ["full"] }
+anyhow = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1.0", features = ["v4"] }
+
+# OpenIDE crates
+openide-core = { path = "../crates/openide-core" }
+openide-agent = { path = "../crates/openide-agent" }
+openide-memory = { path = "../crates/openide-memory" }
+openide-mcp = { path = "../crates/openide-mcp" }
+openide-selfmod = { path = "../crates/openide-selfmod" }
+openide-tools = { path = "../crates/openide-tools" }
+openide-lsp = { path = "../crates/openide-lsp" }

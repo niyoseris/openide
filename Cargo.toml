@@ -1,0 +1,50 @@
+[package]
+name = "openide"
+version = "0.1.0"
+edition = "2021"
+authors = ["OpenIDE Team"]
+description = "Self-modifying Agentic IDE written in Rust"
+license = "MIT"
+default-run = "openide"
+
+[workspace]
+members = [
+    "crates/openide-core",
+    "crates/openide-agent",
+    "crates/openide-memory",
+    "crates/openide-mcp",
+    "crates/openide-selfmod",
+    "crates/openide-tools",
+    "crates/openide-lsp",
+    "src-tauri",
+]
+
+[dependencies]
+openide-core = { path = "crates/openide-core" }
+openide-agent = { path = "crates/openide-agent" }
+openide-memory = { path = "crates/openide-memory" }
+openide-mcp = { path = "crates/openide-mcp" }
+openide-selfmod = { path = "crates/openide-selfmod" }
+openide-tools = { path = "crates/openide-tools" }
+openide-lsp = { path = "crates/openide-lsp" }
+
+tokio = { version = "1.35", features = ["full"] }
+clap = { version = "4.4", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+rustyline = "14.0"
+tauri = { version = "2.0", features = ["devtools"] }
+tauri-plugin-shell = "2.0"
+
+[[bin]]
+name = "openide"
+path = "src/main.rs"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3

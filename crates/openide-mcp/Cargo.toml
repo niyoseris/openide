@@ -1,0 +1,25 @@
+[package]
+name = "openide-mcp"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+openide-core = { path = "../openide-core" }
+openide-memory = { path = "../openide-memory" }
+openide-agent = { path = "../openide-agent" }
+
+tokio = { version = "1.35", features = ["full"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+anyhow = "1.0"
+tracing = "0.1"
+async-trait = "0.1"
+uuid = { version = "1.6", features = ["v4", "serde"] }
+futures = "0.3"
+tokio-tungstenite = "0.21"
+http-body-util = "0.1"
+hyper = { version = "1.1", features = ["full"] }
+hyper-util = { version = "0.1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["codec"] }
+parking_lot = "0.12"
